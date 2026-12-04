@@ -149,4 +149,4 @@ The input flow into the tank, qi, is expressed as :
 
 
 
-![Filter block implementation in Simulink](ImgSources/FliterSimulink.png)
+![Filter block implementation in Simulink](ImgSources/FilterSimulink.png)
