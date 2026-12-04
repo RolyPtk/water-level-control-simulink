@@ -20,13 +20,15 @@ This project covers the process of understanding the system I'm working with, id
 
 The laboratory setup is an experimental Festo stand, with two tanks, a pump, voltage amplifier, valves, level sensor, flow sensors, signal converters (electric current to voltage), a PLC, and a motor. It is good to acknowledge that this stand was made to realize four types of automatic controls: level control, flow control, temperature control and pressure control.
 
-// insert picture here
+
 ![Experimental Festo stand](ImgSources/FestoStand.png)
+
 
 A scheme for the level control of the stand is presented below.
 
-// insert other picture
+
 ![Simplified schematic of the level control system](ImgSources/SimplifiedSchematic.png)
+
 
 The control of the level is made in the principle tank, which is the one above the other (Rezervor 1)
 
@@ -47,8 +49,9 @@ The scope of this project was to model, project and implement various systems to
 
 The amplifier controls the motor that drives the pump. On the input of the amplifier, a voltage is applied (ua) given by the automatic controller.
 
-// amplifier image
-![Amplifier static characteristic](ImgSources/amplifier.png)
+
+![Amplifier static characteristic](ImgSources/Amplifier.png)
+
 
 As presented the static characteristic of the amplifier in the image above, it can be observed that when the input voltage ua is going past the threshold of 8.1 V, the slope of characteristic changes. Therefore, in order to obtain a model that is as close to the real one as possible, when the input voltage reaches the threshold of 8.1V, the characteristic is expressed as :
 
@@ -62,7 +65,9 @@ $$
 
 In theory, the output voltage is 0-24 V, but in practice, the output voltage is between 0-22 V. Hence, the maximum output voltage is 22 V.
 
-![Amplifier implementation in Simulink](ImgSources/AmplifierSimulink)
+
+![Amplifier implementation in Simulink](ImgSources/AmplifierSimulink.png)
+
 
 In order to make the Simulink implementation work the right way, the Threshold value of 8.1 V needs to be set inside the Switch Block and the saturation value of the output voltage in the Saturation Block to 22 V (Upper Limit = 22, Lower Limit = 0).
 
@@ -92,7 +97,7 @@ $$
 The simulink implementation is presented below. We will not determine the proportionality constant km, therefore the output of the motor is not the speed n, but rather km*n. The constant km is determined experimentally along with the other constants in the pump model.
 
 
-![Motor model implementation in Simulink](ImgSources/MotorSimulink)
+![Motor model implementation in Simulink](ImgSources/MotorSimulink.png)
 
 The electric current im can be obtained based on the water level in the tank, flow and the pumps efficiency. Thus, before computing im, the characteristic and efficiency of the pump need to be determined.
 
@@ -115,22 +120,26 @@ The input flow into the tank, qi, is expressed as :
 
 
 
+![Pump implementation in Simulink](ImgSources/PumpSimulink.png)
+
 ### Pump Efficiency
 
 
 
 
-
+![Pump Efficiency implementation in Simulink](ImgSources/PumpEfficiencySimulink.png)
 
 ### Rotoric Current 
 
 
 
 
+![Rotor current implementation in Simulink](ImgSources/RotorCurrentSimulink.png)
+
 ### Tank 
 
 
-
+![Tank implementation in Simulink](ImgSources/TankSimulink.png)
 
 ### Level Sensor 
 
@@ -139,3 +148,5 @@ The input flow into the tank, qi, is expressed as :
 ### Filter 
 
 
+
+![Filter block implementation in Simulink](ImgSources/FliterSimulink.png)
