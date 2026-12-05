@@ -332,6 +332,17 @@ H_p(s) = \frac{k_p}{T_ps + 1}
 ```
 We can now find kp and Tp. The proportional gain is found by computing the ratio between the variations of the height (output) and of the voltage (input). Note that the transducer has an output of voltage equal to 1/3, thus
 
+```matlab
+dh = h1 - h0;
+dua = ua1 - ua0;
+dq = q1 - q0;
+
+kp = dh / 3 / dua;
+Tp = 160;
+
+Hp = tf([kp],[Tp 1]);
+```
+
 ```math
 k_p = \frac{\frac{𝛥h}{3}}{𝛥u_a} = \frac{2.5}{3*0.5} = 1.67
 ```
@@ -363,6 +374,11 @@ T_o = \frac{T_p}{4} = 40 [s]
 ```math
 H_o(s) = \frac{1}{40s+1} 
 ```
+```matlab
+%in matlab
+To = Tp / 4;
+Ho = tf(1,[To 1]);
+```
 
 Using the following relation, the controller's structure is determined
 
@@ -378,6 +394,11 @@ H_R(s) = 2.395(1 + \frac{1}{160s})
 
 From this result we get P = 2.395 and I = 2.395 / 160 = 0.014
 
+```matlab
+P = 2.395;
+I = P / Tp;
+```
+
 The Simulink model should look like 
 
 ![Classic PI Model](ImgSources/ClassicPISimulink.png)
@@ -385,7 +406,13 @@ The Simulink model should look like
 where the PID controller has its parameters set to the values obtained at the result relation (P, I and D = 0), and the Form set to Parallel instead of Ideal.
 Since we have initial conditions inside the integrators of the plant, for the flow and the height, it is necessary to set the initial condition in the PID block as well. Depending on what parameter is controlled (in this case the output of the controller is the input voltage of the plant), the initial condition is set accordingly (this time it's ua0 = 5V). You can find the Integrator inside the PID block at Initialization section.
 
+![PID block configuration](ImgSources/PIDblockConfig.png)
+
+![Initialization pid block](ImgSources/PIDinitialization.png)
+
 The step signal also needs to be configured to have its starting value h0 and final value h1.
+
+![Height block configuration](ImgSources/HstepBlockConfig.png)
 
 The height reaches the steady-state value much faster now
 
@@ -402,8 +429,7 @@ The Tank Model in Simulink is modified to
 
 in which the step signal is configured to have the starting value 0 and final value 2. The step time can be set to any time that is simulated by us, for instance 250.
 
-
-// insert image with step configurations
+![Qe disturbance configuration](ImgSources/QeDisturbanceConfiguration.png)
 
 
 The response of the system, having a generated disturbance on the output flow is
@@ -417,8 +443,13 @@ In order to simulate a disturbance on the input flow qi of the tank, we will app
 ![Input disturbance Simulink](ImgSources/DisturbanceQiSimulink.png)
 
 
+Block configuration for input flow disturbance
+
+![Qi disturbance configuration](ImgSources/QiBlockConfiguration.png)
 
 ## Feedforward Control
+
+So far we've seen that the disturbances get rejected (the response goes back to the reference value and remains stable), however, we would like to increase the performances of rejecting disturbances. Therefore, we can improve this performance on the output flow qe of the tank by applying the Feedforward control technique.
 
 
 ## Cascade Control
