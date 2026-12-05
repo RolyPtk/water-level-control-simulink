@@ -452,8 +452,13 @@ Block configuration for input flow disturbance
 So far we've seen that the disturbances get rejected (the response goes back to the reference value and remains stable), however, we would like to increase the performances of rejecting disturbances. Therefore, we can improve this performance on the output flow qe of the tank by applying the Feedforward control technique.
 
 
+
+![Feedforward Simulink Model](ImgSources/FeedforwardModel.png)
 ## Cascade Control
 
 ## Cascade + Feedforward Control
 
+
+
+![Cascade + Feedforward Model](ImgSources/CascadeFeedforwardModel.png)
 ## Model Predictive Control
