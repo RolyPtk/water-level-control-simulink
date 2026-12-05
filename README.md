@@ -3,10 +3,6 @@
 
 In this repo, the focus will be on identifying a nonlinear system, modelling the process and applying various controllers over the process of a laboratory water-level system identified from experimental data, with PI, feedforward, cascade and model predictive controllers implemented in Matlab & Simulink, and comparing their ability to reject disturbances occuring on the input and output flow of the system.
 
-```MATLAB
-matlab code here
-```
-
 
 ## Introduction
 
@@ -254,4 +250,133 @@ The final scheme, including the filter block in the plant is presented in the ne
 ![Plant Model](ImgSources/PlantInternalConnectionsSimulink.png)
 
 
+### Appendix
+
+The Matlab code containing all the necessary variables that you need in order to run the simulation are so far:
+
+```MATLAB
+clc; clear;
+
+k1 = 0.624;
+k2 = -0.015;
+k3 = -0.0006;
+k = 0.035;
+
+k11 = k2^2 + 4*(k-k3)*k1;
+k12 = 8*(k-k3);
+k13 = 2*(k-k3);
+
+keta = 8*1e-5;
+
+C = 9;
+
+% however, nothing will happen since there's no input, or scopes on the output...
+% please refer to the next section of this document
+```
+
+
 ## Classic PI Controller
+
+
+In this section, a classical PI controller with negative feedback is implemented.
+Note that we are controlling the level of water in the tank, to follow the reference, that's what we will do in this section.
+
+The controller is tuned on a linear model of the plant: its structure is derived analytically and its coefficients are identified from experimental data.
+
+Consider applying a voltage step on the input of the plant, uc = 5V. Place a step signal on the input of the plant, and set its step time to 0, starting value to 0, final value to ua0 (5V).
+
+```matlab
+ua0 = 5; %V
+```
+
+The response of the system seems to grow exponentially, and reach the steady-state value of the height at 10.5 cm, and the flow reaches it's final value at 29.2 cmc/s.
+
+![First height plot](ImgSources/Height5V.png)
+
+![First flow plot](ImgSources/Flow5V.png)
+
+This way, we found the initial conditions for our system.
+
+```matlab
+h0 = 10.5;
+q0 = 29.2;
+```
+
+The initial conditions must be inserted into the integral blocks inside the Filter block (here it takes the flow q0) and in the Tank block (here it takes the height h0). Supposing that there will be no variations of more than 20% of these values, we will determine a linear mathematical model to describe the system around our operating point. 
+
+Next, if we consider a step input to the plant of 5.5V (10% more from ua0), it can be observed that we output response is, of course, exponential.
+
+```matlab
+% step input variation of 10%
+ua1 = ua0* 10/100 + ua0;
+```
+
+Make sure to change the starting value of the step signal to ua0 and the final value to ua1. The plots should give
+
+![5.5V step input height](ImgSources/Height55V.png)
+
+![5.5V step input flow](ImgSources/Flow55V.png)
+
+```matlab
+%new values from the plots
+
+h1 = 13;
+q1 = 32.5;
+```
+
+This behaviour is equivalent to a first order Transfer Function. A first order TF has the following structure 
+
+```math
+H_p(s) = \frac{k_p}{T_ps + 1}
+```
+We can now find kp and Tp. The proportional gain is found by computing the ratio between the variations of the height (output) and of the voltage (input). Note that the transducer has an output of voltage equal to 1/3, thus
+
+```math
+k_p = \frac{\frac{𝛥h}{3}}{𝛥u_a} = \frac{2.5}{3*0.5} = 1.67
+```
+
+The time constant of the plant, Tp, is determined using the 63% rule of the final value of the height (output). 
+
+```math
+time when h reaches h_0 + 0.63 * 𝛥h = 12.075  => Tp = 160 [s]
+```
+
+// maybe include an img here to show how to read off of a graph
+
+```math
+H_p(s) = \frac{1.67}{160s+1}
+```
+
+In order to tune the PI controller, it's imposed that the closed loop process to have a behaviour of a first order system. 
+
+```math
+H_o(s) = \frac{1}{T_os+1}
+```
+
+where To is the time constant of the closed loop system.
+
+```math
+T_o = \frac{T_p}{4} = 40 [s]
+```
+
+```math
+H_o(s) = \frac{1}{40s+1} 
+```
+
+Using the following relation, the controller's structure is determined
+
+```math
+H_R(s) = \frac{1}{H_p(s)} * \frac{H_o(s)}{1 - H_o(s)}
+```
+
+It results
+
+```math
+H_R(s) = 2.395(1 + \frac{1}{160s})
+```
+## Feedforward Control
+
+
+## Cascade Control
+
+## Cascade + Feedforward Control
