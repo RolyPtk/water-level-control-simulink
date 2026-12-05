@@ -44,8 +44,9 @@ The scope of this project was to model, project and implement various systems to
 
 The amplifier controls the motor that drives the pump. On the input of the amplifier, a voltage is applied (ua) given by the automatic controller.
 
-// amplifier image
-![Amplifier static characteristic](ImgSources/amplifier.png)
+
+![Amplifier static characteristic](ImgSources/Amplifier.png)
+
 
 As presented the static characteristic of the amplifier in the image above, it can be observed that when the input voltage ua is going past the threshold of 8.1 V, the slope of characteristic changes. Therefore, in order to obtain a model that is as close to the real one as possible, when the input voltage reaches the threshold of 8.1V, the characteristic is expressed as :
 
@@ -335,10 +336,10 @@ We can now find kp and Tp. The proportional gain is found by computing the ratio
 k_p = \frac{\frac{𝛥h}{3}}{𝛥u_a} = \frac{2.5}{3*0.5} = 1.67
 ```
 
-The time constant of the plant, Tp, is determined using the 63% rule of the final value of the height (output). 
+The time constant of the plant, Tp, is determined using the 63% rule. The time when h reaches 63% of its final value.
 
 ```math
-time when h reaches h_0 + 0.63 * 𝛥h = 12.075  => Tp = 160 [s]
+h_0 + 0.63 * 𝛥h = 12.075  => Tp = 160 [s]
 ```
 
 // maybe include an img here to show how to read off of a graph
@@ -374,9 +375,54 @@ It results
 ```math
 H_R(s) = 2.395(1 + \frac{1}{160s})
 ```
+
+From this result we get P = 2.395 and I = 2.395 / 160 = 0.014
+
+The Simulink model should look like 
+
+![Classic PI Model](ImgSources/ClassicPISimulink.png)
+
+where the PID controller has its parameters set to the values obtained at the result relation (P, I and D = 0), and the Form set to Parallel instead of Ideal.
+Since we have initial conditions inside the integrators of the plant, for the flow and the height, it is necessary to set the initial condition in the PID block as well. Depending on what parameter is controlled (in this case the output of the controller is the input voltage of the plant), the initial condition is set accordingly (this time it's ua0 = 5V). You can find the Integrator inside the PID block at Initialization section.
+
+The step signal also needs to be configured to have its starting value h0 and final value h1.
+
+The height reaches the steady-state value much faster now
+
+![Classic PI Response Height](ImgSources/ClassicPIResponse.png)
+
+## Disturbances
+
+We can simulate disturbances on the input and output flows of the main tank. In reality this would be caused by the valves inside the setup, modifying the value of the constant C. In order to simulate the disturbance on the output flow in Simulink, we generate it by using a step signal on the output flow qe of the tank.
+
+
+The Tank Model in Simulink is modified to
+
+![Tank Simulink Model](ImgSources/DisturbanceTankSimulink.png)
+
+in which the step signal is configured to have the starting value 0 and final value 2. The step time can be set to any time that is simulated by us, for instance 250.
+
+
+// insert image with step configurations
+
+
+The response of the system, having a generated disturbance on the output flow is
+
+
+// insert response of the system to disturbance at qe
+
+
+In order to simulate a disturbance on the input flow qi of the tank, we will apply a step signal between the output of the pump and input of the reservoir. The implementation in Simulink is shown in the following scheme.
+
+![Input disturbance Simulink](ImgSources/DisturbanceQiSimulink.png)
+
+
+
 ## Feedforward Control
 
 
 ## Cascade Control
 
 ## Cascade + Feedforward Control
+
+## Model Predictive Control
