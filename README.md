@@ -434,8 +434,7 @@ in which the step signal is configured to have the starting value 0 and final va
 
 The response of the system, having a generated disturbance on the output flow is
 
-
-// insert response of the system to disturbance at qe
+![Qe disturbance](ImgSources/qeDisturbance.png)
 
 
 In order to simulate a disturbance on the input flow qi of the tank, we will apply a step signal between the output of the pump and input of the reservoir. The implementation in Simulink is shown in the following scheme.
@@ -451,11 +450,112 @@ Block configuration for input flow disturbance
 
 So far we've seen that the disturbances get rejected (the response goes back to the reference value and remains stable), however, we would like to increase the performances of rejecting disturbances. Therefore, we can improve this performance on the output flow qe of the tank by applying the Feedforward control technique.
 
+A Feedforward method requires a constant to be computed (as an amplifier), but most importantly it demands a feedback signal with a controller (a feedback). If one of these misses, or the constant is not updated when the disturbance changes, then the Feedforward structure will fail to achieve the desired reference and will not be able to reject the disturbance on the response.
 
+In order to simulate the disturbance on the output flow, the following changes need to be made in the Tank Model
+
+![Feedforward Tank disturbance](ImgSources/FeedforwardTankSimulink.png)
+
+This control structure can be used assuming we have information regarding the output flow. Due to this, and to the fact that the input flow has the same inertia as the output flow in changing the level in the rezervoir, it is sufficient to use a constant amplifier. To compute this constant, we can use the values obtained at the stationary regime, and calculate the ratio between the variation of the height and flow to the variation, and, the variation of the height and input voltage.
+
+```math
+k_{comp} = \frac{\frac{𝛥h}{𝛥q}}{\frac{𝛥h}{𝛥ua}} = \frac{\frac{13 - 10.5}{34.2 - 29.2}}{\frac{13 - 10.5}{5.5 - 5}} = 0.1
+```
+
+The Feedforward control structure on the Plant is presented below
 
 ![Feedforward Simulink Model](ImgSources/FeedforwardModel.png)
+
+
+The response of the system shows that the performance of rejection of the output flow disturbance has increased.
+
+![Feedforward response](ImgSources/FeedforwardHeight.png)
+
+
 ## Cascade Control
 
+The cascade control method is used to enhance the performance of rejection of the disturbance on the input flow qi. The cascade structure is composed of 2 controllers, one commanding the other. In order to make this possible, first we need to determine the parameters for the inner loop. The inner loop controller has as input, the flow commanded by the outer loop controller, and commands (has as output) the voltage ua as the input to the Plant. We need to consider a first order Transfer Function, with a very small time constant.
+
+```math
+H_{P2}(s) = \frac{k_p}{T_ps+1}
+```
+
+To find the parameters of the inner loop, we will take into consideration the input flow q and the output voltage ua. Thus,
+
+```math
+k_p = \frac{𝛥q}{𝛥ua} = 10.2
+```
+
+and for the time constant, we plot the flow's response and look on the first 6 seconds. That is because the flow rises much faster than the level of water in the rezervoir. When q reaches 63% of its final value, then we identify Tp.
+
+
+![Flow Cascade method](ImgSources/FlowCascade.png)
+
+
+```matlab
+q_tp = q0 + 0.63 * dq % about 32.4
+Tp2 = 0.73 
+```
+
+```math
+H_{P2}(s) = \frac{10.2}{0.73*s+1}
+```
+
+a time response of tr = 4[s] was imposed for the closed loop TF
+
+```math
+H_{o2}(s) = \frac{1}{T_o*s+1}
+
+T_o = \frac{4}{4} = 1[s]
+
+H_{R2}(s) = \frac{1}{H_{P2}(s)} * \frac{H_{o2}(s)}{1 - H_{o2}(s)}
+
+H_{R2}(s) = 0.07 * (1 + \frac{1}{0.07s})
+```
+from here we get P2 = 0.07 and I2 = 1
+
+```matlab
+P2 = 0.07;
+I2 = P2 / 0.07;
+```
+
+To determine the parameters for the outer loop, the experimental approach was chosen. By applying as reference the flow qi and having as feedback the output flow qe, the response of the level of water will help us determine the type of the Transfer Function, and the time constant Tp1. 
+
+It is recommended to use a stop time for the simulation of t = 2500.
+
+
+![Height plot cascade](ImgSources/HeightCascade.png)
+
+```math
+k_p1 = \frac{\frac{𝛥h}{3}}{𝛥q}  = 0.26
+Tp1 = 260
+
+H_{P1} = \frac{0.26}{260s+1}
+
+H_{o1} = \frac{1}{T_os+1}
+
+H_{R1} = \frac{1}{H_{P1}} * \frac{H_{o1}}{1 - H_{o1}}
+
+H_{R1} = 40 * (1 + \frac{1}{250s})
+```
+
+```matlab
+Tp1 = 260;
+
+% P1 and I1
+P1 = 40;
+I1 = P1 / Tp1;
+```
+
+The model of the system using cascade control is
+
+![Cascade control method model](ImgSources/CascadeModel.png)
+
+The response of the system under cascade control method is 
+
+![Cascade method response](ImgSources/CascadeResponse.png)
+
+as can be seen in the plot, the system respects the 160[s] time constant that was imposed and rejects the disturbance applied on the input flow qi at t = 300, demonstrating improved performance on disturbance rejection.
 ## Cascade + Feedforward Control
 
 
