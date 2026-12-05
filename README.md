@@ -494,9 +494,10 @@ and for the time constant, we plot the flow's response and look on the first 6 s
 
 ```matlab
 q_tp = q0 + 0.63 * dq % about 32.4
+```
+```matlab
 Tp2 = 0.73 
 ```
-
 ```math
 H_{P2}(s) = \frac{10.2}{0.73*s+1}
 ```
@@ -505,11 +506,14 @@ a time response of tr = 4[s] was imposed for the closed loop TF
 
 ```math
 H_{o2}(s) = \frac{1}{T_o*s+1}
-
+```
+```math
 T_o = \frac{4}{4} = 1[s]
-
+```
+```math
 H_{R2}(s) = \frac{1}{H_{P2}(s)} * \frac{H_{o2}(s)}{1 - H_{o2}(s)}
-
+```
+```math
 H_{R2}(s) = 0.07 * (1 + \frac{1}{0.07s})
 ```
 from here we get P2 = 0.07 and I2 = 1
@@ -528,14 +532,20 @@ It is recommended to use a stop time for the simulation of t = 2500.
 
 ```math
 k_p1 = \frac{\frac{𝛥h}{3}}{𝛥q}  = 0.26
+```
+```math
 Tp1 = 260
-
+```
+```math
 H_{P1} = \frac{0.26}{260s+1}
-
+```
+```math
 H_{o1} = \frac{1}{T_os+1}
-
+```
+```math
 H_{R1} = \frac{1}{H_{P1}} * \frac{H_{o1}}{1 - H_{o1}}
-
+```
+```math
 H_{R1} = 40 * (1 + \frac{1}{250s})
 ```
 
@@ -558,7 +568,12 @@ The response of the system under cascade control method is
 as can be seen in the plot, the system respects the 160[s] time constant that was imposed and rejects the disturbance applied on the input flow qi at t = 300, demonstrating improved performance on disturbance rejection.
 ## Cascade + Feedforward Control
 
-
+A combination to reject both input and output disturbances on the flow. Note that here we don't use the constant amplifier considered in the Feedforward control method since the output flow qe needs to be equal to the input flow qi.
 
 ![Cascade + Feedforward Model](ImgSources/CascadeFeedforwardModel.png)
+
+
+The response of the system with Cascade and Feedforward control
+
+![Cascade + Feedforward response](ImgSources/CascadeFeedforwardResponse.png)
 ## Model Predictive Control
