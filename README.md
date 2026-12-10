@@ -575,6 +575,36 @@ The response of the system with Cascade and Feedforward control
 
 ![Cascade + Feedforward response](ImgSources/CascadeFeedforwardResponse.png)
 ## Model Predictive Control
+
+
+The only variables that change, are the gain kp, since in this case we don't use the transducer anymore, rather feed the controller the level of water itself. The matlab code for the controller's parameters are below
+```matlab
+kp = delta_h / delta_ua;
+
+%% MPC
+
+Tf = 150;
+Ts = 5; P = 60; M = 5;
+
+
+Gu = tf(kp, [Tp 1]);     % voltage -> level
+Gd = tf(delta_h/delta_q,  [Tp 1]);     % disturbance -> level
+Gp = [Gu, Gd];                          % input 1 = MV, input 2 = MD
+
+Gp = setmpcsignals(Gp, 'MV', 1, 'MD', 2); % applied to the plant, BEFORE mpc()
+
+mpcobj = mpc(Gp, Ts, P, M);
+
+mpcobj.Model.Nominal.U = [ua0; 0]; % [MV nominal; MD nominal]
+mpcobj.Model.Nominal.Y = h0;
+
+mpcobj.MV.Min = ua0;
+mpcobj.MV.Max = ua1;
+
+mpcobj.Weights.OV = 1;
+mpcobj.Weights.MVRate = 0.5;
+```
+
 ## Appendix
 
 The whole matlab program (.m file) code is presented here
@@ -669,16 +699,21 @@ Some formulas that are good to be remembered :
 
 The gain is the ratio between the outputs and inputs differences
 ```math
-k_p = \frac{d_y}{d_u} 
+k_p = \frac{𝛥_y}{𝛥_u} = \frac{y_1 - y_0}{u_1 - u_0} 
 ```
 The 63% rule of the output is :
 ```math
-y_{63} = h_0 + 0.63 * (h_1 - h_0) 
+y_{63} = y_0 + 0.63 * (y_1 - y_0) 
 ```
 A PID controller can be computed with
 ```math
 H_r = \frac{1}{H_p} * \frac{H_0}{1 - H_0}
 ```
+The plots have been added below
+
+![Different value height plot](ImgSources/PersHeight.png)
+
+![Diffrerent value flow plot](ImgSources/PersFlow.png)
 
 The matlab code for the new values
 ```matlab
