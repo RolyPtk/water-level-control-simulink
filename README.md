@@ -647,3 +647,97 @@ P_external = 25.92
 I_external = 0.0960
 
 ```
+
+## Different values
+
+Let's try jogging with values to see how even some small differences can highly affect the output of a system.
+
+```math
+u_{a_0} = 5.2 V
+```
+```math
+k = 0.032
+```
+```math
+C = 6.8
+```
+The input voltage u changed from 5V to 5.2V, the coefficient k was changed from 0.035 to 0.032 and finally, the flow coefficient C from 9 to 6.8.
+It is recommended to create a new Simulink file, simply by copy-pasting the current one, since running a simulation with t = 1000 - 2000 with many subsystems may crash your program.
+We will start from the beggining, by finding our new operating point (h0,q0).
+
+Some formulas that are good to be remembered :
+
+The gain is the ratio between the outputs and inputs differences
+```math
+k_p = d_y / d_u 
+```
+The 63% rule of the output is :
+```math
+y_{63} = h_0 + 0.63 * (h_1 - h_0) 
+```
+A PID controller can be computed with
+```math
+H_r = \frac{1}{H_p} * \frac{H_0}{1 - H_0}
+```
+
+The matlab code for the new values
+```matlab
+ua0 = 5.2;
+C = 6.8;
+k = 0.032;
+
+h0 = 16.07;
+q0 = 27.26;
+
+ua1 = ua0 / 10 + ua0; % should give 5.72
+h1 = 19.89;
+q1 = 30.33;
+
+du = ua1 - ua0;
+dh = h1 - h0;
+dq = q1 - q0;
+
+kp = dh / 3 / du;
+tr = 193;
+Hp = tf(kp,[Ts 1]);
+
+%% PI controller
+
+T0 = tr / 4;
+H0 = tf(1,[T0 1]);
+Hr = 1 / Hp * H0 / (1 - H0);
+Hr = minreal(Hr);
+P = 1.64;
+I = P / tr;
+
+%% feedforward
+
+k_comp = (dh / dq) / (dh / du);
+
+%% Cascade
+
+% inner
+Tp = 0.42;
+kp2 = dq / du;
+Hp2 = tf(kp2,[Tp 1]);
+T02 = 1;
+H02 = tf(1,[T02 1]);
+Hr2 = 1 / Hp2 * H02 / (1 - H02);
+Hr2 = minreal(Hr2);
+P_inner = 0.0711;
+I_inner = 0.1694;
+
+%outer
+
+tr1 = 193;
+kp1 = dh / 3 / dq;
+T01 = tr / 4;
+Hp1 = tf(kp1, [tr1 1]);
+H01 = tf(1, [T01 1]);
+Hr1 = 1 / Hp1 * H01 / (1 - H01);
+Hr1 = minreal(Hr1);
+P_extern = 21.09;
+I_extern = 0.0502;
+
+```
+
