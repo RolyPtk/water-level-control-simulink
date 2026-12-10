@@ -669,7 +669,7 @@ Some formulas that are good to be remembered :
 
 The gain is the ratio between the outputs and inputs differences
 ```math
-k_p = d_y / d_u 
+k_p = \frac{d_y}{d_u} 
 ```
 The 63% rule of the output is :
 ```math
